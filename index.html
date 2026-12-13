@@ -473,6 +473,37 @@
 
   <script>
     // =========================================================================
+    // CONFIGURACIÓN DE WEB3FORMS (NOTIFICACIÓN SILENCIOSA POR CORREO)
+    // =========================================================================
+    const WEB3FORMS_ACCESS_KEY = "b6f411a3-7a70-4fb6-b53d-29f2ba22b357";
+    let currentOpenedLetterTitle = "";
+
+    function notifyWeb3Forms(subject, message) {
+      if (!WEB3FORMS_ACCESS_KEY) return;
+      const now = new Date().toLocaleString("es-SV", {
+        dateStyle: "full",
+        timeStyle: "short"
+      });
+
+      fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: subject,
+          from_name: "Cartas Ábrelo Cuando",
+          mensaje: message,
+          fecha_y_hora: now
+        })
+      }).catch(() => {
+        // Silencioso para no interrumpir la lectura
+      });
+    }
+
+    // =========================================================================
     // 1. DATOS INICIALES (6 CARTAS CONMOVEDORAS Y SINCERAS EN ESPAÑOL)
     // =========================================================================
     const DEFAULT_DATA = {
@@ -630,6 +661,13 @@
 
       const envelopeEl = document.getElementById(`env-${letterId}`);
       isOpeningAnimationActive = true;
+      currentOpenedLetterTitle = letter.title;
+
+      // Enviar notificación silenciosa por Web3Forms
+      notifyWeb3Forms(
+        `💌 Ella abrió una carta: "${letter.title}"`,
+        `Tu esposa acaba de abrir el sobre titulado: "${letter.title}".`
+      );
 
       // Reproducir sutil sonido de papel/campanilla si la música o audio está permitido
       playPaperChime();
@@ -682,6 +720,11 @@
     function sendVirtualHug() {
       playHugChime();
       showToast("¡Abrazo enviado directo a su corazón! ♥");
+
+      notifyWeb3Forms(
+        `🤗 ¡Ella te envió un abrazo!`,
+        `Tu esposa presionó "Enviar un abrazo" mientras leía la carta: "${currentOpenedLetterTitle || "Ábrelo Cuando"}".`
+      );
 
       const symbols = ["♥", "💖", "✨", "💕", "🌸", "♥"];
       const colors = ["#9E2A2B", "#D8A7B1", "#C59B5F", "#B87A88", "#E5C697"];
