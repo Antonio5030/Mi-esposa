@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ábrelo Cuando... — Cartas para Ti</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Tipografías románticas, serif elegante y manuscrita -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FDF8F5',
+            parchment: '#F7EFE7',
+            parchmentDark: '#EBE0D5',
+            dustyRose: '#D8A7B1',
+            dustyRoseDark: '#B87A88',
+            gold: '#C59B5F',
+            goldLight: '#E5C697',
+            waxRed: '#9E2A2B',
+            waxGold: '#B8860B',
+            ink: '#3D2C2E',
+            inkLight: '#6E5659'
+          },
+          fontFamily: {
+            script: ['"Great Vibes"', 'cursive'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Montserrat"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Estilos personalizados para texturas de papel, sombras realistas y animaciones 3D de sobres */
+    body {
+      background-color: #FDF8F5;
+      background-image: 
+        radial-gradient(at 15% 15%, rgba(216, 167, 177, 0.16) 0px, transparent 50%),
+        radial-gradient(at 85% 85%, rgba(197, 155, 95, 0.14) 0px, transparent 50%),
+        url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.025'/%3E%3C/svg%3E");
+      color: #3D2C2E;
+      overflow-x: hidden;
+    }
+
+    /* Estructura 3D del sobre */
+    .envelope-wrapper {
+      perspective: 1200px;
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-6px);
+    }
+
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10.5;
+      background: linear-gradient(145deg, #FBF4EE 0%, #EFE2D6 100%);
+      border-radius: 12px;
+      box-shadow: 
+        0 12px 28px -8px rgba(61, 44, 46, 0.14),
+        0 4px 10px -3px rgba(197, 155, 95, 0.15),
+        inset 0 0 0 1px rgba(197, 155, 95, 0.35);
+      overflow: hidden;
+    }
+
+    /* Pliegues laterales e inferior del sobre */
+    .envelope-pocket-left {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #F5E8DC 0%, #EAD9C9 100%);
+      clip-path: polygon(0 0, 52% 52%, 0 100%);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .envelope-pocket-right {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(225deg, #F5E8DC 0%, #E7D5C4 100%);
+      clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .envelope-pocket-bottom {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, #E6D2C0 0%, #F4E6D8 100%);
+      clip-path: polygon(0 100%, 50% 45%, 100% 100%);
+      z-index: 3;
+      box-shadow: 0 -4px 12px rgba(61, 44, 46, 0.08);
+      pointer-events: none;
+    }
+
+    /* Solapa superior animada */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      background: linear-gradient(180deg, #EFE0D1 0%, #F9EFE6 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s;
+      z-index: 4;
+      filter: drop-shadow(0 4px 6px rgba(61, 44, 46, 0.12));
+    }
+
+    .envelope-wrapper.opening .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Hoja interna que asoma al abrir */
+    .envelope-letter-preview {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 8%;
+      height: 78%;
+      background: #FFFDFB;
+      border-radius: 6px;
+      border: 1px solid rgba(197, 155, 95, 0.3);
+      z-index: 1;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .envelope-wrapper.opening .envelope-letter-preview {
+      transform: translateY(-38%);
+      z-index: 2;
+    }
+
+    /* Sello de Lacre realista */
+    .wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.45s ease, opacity 0.35s ease;
+      box-shadow: 
+        0 4px 10px rgba(61, 44, 46, 0.28),
+        inset 0 2px 4px rgba(255, 255, 255, 0.35),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .wax-seal-red {
+      background: radial-gradient(circle at 35% 35%, #B83B3C 0%, #8A1F20 75%, #691415 100%);
+      border: 2px solid rgba(158, 42, 43, 0.8);
+    }
+
+    .wax-seal-gold {
+      background: radial-gradient(circle at 35% 35%, #DFB873 0%, #B5873E 75%, #8C6322 100%);
+      border: 2px solid rgba(197, 155, 95, 0.85);
+    }
+
+    .wax-seal::after {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 245, 230, 0.45);
+    }
+
+    .envelope-wrapper:hover .wax-seal {
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    .envelope-wrapper.opening .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -80%) scale(0.7);
+    }
+
+    /* Papel pergamino del modal de lectura */
+    .parchment-sheet {
+      background-color: #FFFDF9;
+      background-image: 
+        linear-gradient(to bottom, rgba(197, 155, 95, 0.06) 0%, transparent 15%, transparent 85%, rgba(216, 167, 177, 0.08) 100%),
+        repeating-linear-gradient(transparent, transparent 31px, rgba(197, 155, 95, 0.12) 32px);
+      box-shadow: 
+        0 25px 60px -15px rgba(61, 44, 46, 0.32),
+        0 0 0 1px rgba(197, 155, 95, 0.35);
+    }
+
+    /* Partículas flotantes de abrazo */
+    @keyframes floatHeart {
+      0% {
+        transform: translateY(0) scale(0.6) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 0.9;
+      }
+      100% {
+        transform: translateY(-105vh) scale(1.25) rotate(25deg);
+        opacity: 0;
+      }
+    }
+
+    .floating-particle {
+      position: fixed;
+      bottom: -40px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: floatHeart linear forwards;
+    }
+
+    /* Animación suave de entrada */
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.94) translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .modal-animate {
+      animation: fadeInScale 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Scrollbar elegante */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F7EFE7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D8A7B1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-dustyRose/30 selection:text-ink">
+
+  <!-- Barra superior minimalista con controles -->
+  <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-2 flex items-center justify-between gap-2 z-20">
+    <!-- Botón de Música Ambiental (Web Audio API) -->
+    <button id="musicToggleBtn" onclick="toggleAmbientMusic()" class="group flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/80 hover:bg-white border border-gold/30 shadow-sm transition-all text-xs sm:text-sm font-medium text-inkLight hover:text-ink" title="Activar o silenciar melodía suave">
+      <span id="musicIcon" class="w-2.5 h-2.5 rounded-full bg-dustyRose transition-all"></span>
+      <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+      </svg>
+      <span id="musicLabel">Melodía: Off</span>
+    </button>
+
+    <!-- Botón discreto de Personalización -->
+    <button onclick="openEditorModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/80 hover:bg-white border border-gold/30 shadow-sm transition-all text-xs sm:text-sm font-medium text-inkLight hover:text-ink" title="Personalizar mensajes, firma o agregar sobres">
+      <svg class="w-4 h-4 text-dustyRoseDark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+      </svg>
+      <span>Editar Cartas</span>
+    </button>
+  </header>
+
+  <!-- Encabezado Romántico Principal -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    <section class="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+      <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-dustyRose/15 border border-dustyRose/30 text-dustyRoseDark text-xs tracking-widest uppercase font-medium mb-4">
+        <span>Para el amor de mi vida</span>
+      </div>
+      <h1 class="font-script text-5xl sm:text-6xl md:text-7xl text-ink mb-3 leading-tight">
+        Ábrelo Cuando...
+      </h1>
+      <p class="font-serif italic text-lg sm:text-xl text-inkLight leading-relaxed px-2">
+        "Cada uno de estos sobres guarda un pedacito de mi corazón para acompañarte en cada momento, incluso cuando no esté justo a tu lado."
+      </p>
+      <div class="mt-5 flex items-center justify-center gap-3">
+        <span class="h-px w-12 bg-gold/40"></span>
+        <svg class="w-4 h-4 text-gold" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <span class="h-px w-12 bg-gold/40"></span>
+      </div>
+    </section>
+
+    <!-- Cuadrícula de Sobres Sellados -->
+    <section id="envelopesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-9 pb-12">
+      <!-- Los sobres se renderizan dinámicamente con JavaScript -->
+    </section>
+  </main>
+
+  <!-- Pie de página delicado -->
+  <footer class="w-full py-6 text-center text-xs text-inkLight/80 border-t border-gold/15 bg-parchment/40">
+    <p class="font-serif italic text-base text-inkLight">Hecho con todo mi amor, hoy y siempre.</p>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: LECTURA DE CARTA ABIERTA                                     -->
+  <!-- ===================================================================== -->
+  <div id="letterModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-ink/50 backdrop-blur-sm">
+    <div class="parchment-sheet modal-animate relative w-full max-w-2xl max-h-[90vh] rounded-2xl flex flex-col overflow-hidden border border-gold/40">
+      
+      <!-- Decoración superior dorada -->
+      <div class="h-2 w-full bg-gradient-to-r from-dustyRose via-gold to-dustyRose"></div>
+
+      <!-- Cabecera del Modal -->
+      <div class="px-6 sm:px-10 pt-6 pb-3 flex items-start justify-between gap-4 border-b border-gold/20 bg-white/40">
+        <div>
+          <span id="modalSealBadge" class="inline-block text-[11px] uppercase tracking-widest font-semibold text-gold mb-1">Carta Especial</span>
+          <h2 id="modalLetterTitle" class="font-serif font-bold text-2xl sm:text-3xl text-ink leading-snug">
+            Título de la carta
+          </h2>
+        </div>
+        <button onclick="closeLetterModal()" class="p-2 rounded-full text-inkLight hover:text-ink hover:bg-parchmentDark/60 transition-colors" aria-label="Cerrar carta">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Cuerpo de la Carta (Scrollable) -->
+      <div class="px-6 sm:px-10 py-6 overflow-y-auto flex-1 space-y-4">
+        <p id="modalSalutation" class="font-serif italic text-xl text-dustyRoseDark font-semibold">
+          Mi amor,
+        </p>
+        <div id="modalLetterBody" class="font-serif text-lg sm:text-[19px] text-ink leading-[1.8] whitespace-pre-line">
+          <!-- Contenido de la carta -->
+        </div>
+        <div class="pt-6 pb-2 text-right">
+          <p class="font-serif italic text-base text-inkLight mb-1">Con todo mi corazón,</p>
+          <p id="modalSignature" class="font-script text-3xl sm:text-4xl text-ink">
+            Tu esposo que te ama
+          </p>
+        </div>
+      </div>
+
+      <!-- Barra inferior de acciones de la carta -->
+      <div class="px-6 sm:px-10 py-4 bg-parchment/80 border-t border-gold/20 flex flex-wrap items-center justify-between gap-3">
+        <button onclick="sendVirtualHug()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-dustyRoseDark to-waxRed text-white font-medium text-sm shadow-md hover:shadow-lg hover:brightness-105 active:scale-95 transition-all">
+          <svg class="w-4 h-4 animate-pulse" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+          <span>Enviar un abrazo</span>
+        </button>
+
+        <button onclick="closeLetterModal()" class="w-full sm:w-auto px-5 py-2.5 rounded-full border border-gold/40 text-inkLight hover:text-ink hover:bg-white text-sm font-medium transition-colors">
+          Guardar en el sobre
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: MODO DE PERSONALIZACIÓN (EDITAR CARTAS / AGREGAR SOBRE)      -->
+  <!-- ===================================================================== -->
+  <div id="editorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-ink/55 backdrop-blur-sm">
+    <div class="bg-cream modal-animate relative w-full max-w-3xl max-h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gold/40">
+      
+      <!-- Cabecera del Editor -->
+      <div class="px-6 py-4 bg-parchment border-b border-gold/25 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif font-bold text-2xl text-ink">Personalizar Cartas</h3>
+          <p class="text-xs text-inkLight">Edita los textos o añade nuevos sobres. Los cambios se guardan automáticamente en este navegador.</p>
+        </div>
+        <button onclick="closeEditorModal()" class="p-2 rounded-full text-inkLight hover:text-ink hover:bg-parchmentDark transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Contenido del Editor -->
+      <div class="p-6 overflow-y-auto flex-1 space-y-6">
+        
+        <!-- Firma Global y Saludo -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-white p-4 rounded-xl border border-gold/25">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-inkLight mb-1">Saludo inicial de las cartas</label>
+            <input id="editSalutationInput" type="text" class="w-full px-3.5 py-2 rounded-lg border border-gold/35 bg-cream/60 text-sm text-ink focus:outline-none focus:border-dustyRoseDark" placeholder="Ej. Mi amor," />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-inkLight mb-1">Tu firma al final</label>
+            <input id="editSignatureInput" type="text" class="w-full px-3.5 py-2 rounded-lg border border-gold/35 bg-cream/60 text-sm text-ink focus:outline-none focus:border-dustyRoseDark" placeholder="Ej. Tu esposo que te ama" />
+          </div>
+        </div>
+
+        <!-- Selector de Carta a Editar + Botón Nueva Carta -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex-1 min-w-[220px]">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-inkLight mb-1">Selecciona el sobre a editar</label>
+            <select id="letterSelector" onchange="loadSelectedLetterIntoForm()" class="w-full px-3.5 py-2.5 rounded-lg border border-gold/40 bg-white text-sm font-medium text-ink focus:outline-none focus:border-dustyRoseDark">
+              <!-- Opciones dinámicas -->
+            </select>
+          </div>
+          <div class="pt-5 flex items-center gap-2">
+            <button onclick="createNewEnvelope()" class="px-4 py-2.5 rounded-lg bg-gold text-white text-xs font-semibold hover:brightness-105 transition-all shadow-sm">
+              + Nuevo Sobre
+            </button>
+            <button id="deleteLetterBtn" onclick="deleteCurrentEnvelope()" class="px-3.5 py-2.5 rounded-lg border border-waxRed/30 text-waxRed hover:bg-waxRed/10 text-xs font-semibold transition-all">
+              Eliminar
+            </button>
+          </div>
+        </div>
+
+        <!-- Formulario de edición de la carta seleccionada -->
+        <div class="space-y-4 bg-white p-5 rounded-xl border border-gold/25">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-inkLight mb-1">Etiqueta del Sobre ("Ábrelo cuando...")</label>
+              <input id="editTitleInput" type="text" class="w-full px-3.5 py-2 rounded-lg border border-gold/35 bg-cream/50 text-sm text-ink focus:outline-none focus:border-dustyRoseDark" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-inkLight mb-1">Color del Sello de Lacre</label>
+              <select id="editSealColorInput" class="w-full px-3.5 py-2 rounded-lg border border-gold/35 bg-cream/50 text-sm text-ink focus:outline-none focus:border-dustyRoseDark">
+                <option value="red">Lacre Rojo Carmesí</option>
+                <option value="gold">Lacre Dorado Antiguo</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-inkLight mb-1">Mensaje de la Carta</label>
+            <textarea id="editBodyInput" rows="7" class="w-full px-4 py-3 rounded-lg border border-gold/35 bg-cream/50 font-serif text-base text-ink leading-relaxed focus:outline-none focus:border-dustyRoseDark" placeholder="Escribe aquí tus palabras desde el corazón..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pie del Editor -->
+      <div class="px-6 py-4 bg-parchment border-t border-gold/25 flex flex-wrap items-center justify-between gap-3">
+        <button onclick="resetToDefaults()" class="text-xs text-inkLight hover:text-waxRed underline transition-colors">
+          Restaurar cartas originales
+        </button>
+        <div class="flex items-center gap-3">
+          <button onclick="closeEditorModal()" class="px-4 py-2 rounded-full border border-gold/40 text-xs font-medium text-inkLight hover:text-ink">
+            Cancelar
+          </button>
+          <button onclick="saveEditorChanges()" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-dustyRoseDark to-waxRed text-white text-xs font-semibold shadow-md hover:brightness-105 transition-all">
+            Guardar Cambios
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificación Toast elegante (reemplazo limpio sin alert) -->
+  <div id="toastNotification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] pointer-events-none opacity-0 transition-all duration-300 translate-y-4">
+    <div class="px-5 py-2.5 rounded-full bg-ink text-cream text-xs sm:text-sm font-medium shadow-xl border border-gold/40 flex items-center gap-2">
+      <span class="text-gold">✦</span>
+      <span id="toastMessage">Mensaje guardado</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATOS INICIALES (6 CARTAS CONMOVEDORAS Y SINCERAS EN ESPAÑOL)
+    // =========================================================================
+    const DEFAULT_DATA = {
+      salutation: "Mi amor,",
+      signature: "Tu esposo que te ama",
+      letters: [
+        {
+          id: "carta-1",
+          title: "Ábrelo cuando me extrañes mucho",
+          seal: "red",
+          body: "Si estás leyendo esto ahora mismo, es porque la distancia o las ocupaciones del día nos tienen separados por un momento y tu corazón me está llamando.\n\nQuiero que cierres los ojos por unos segundos, respires profundo y sientas mis brazos rodeándote fuerte. No importa en qué lugar estemos ni qué hora sea: una parte de mí siempre camina a tu lado, cuidándote y pensando en ti.\n\nRecuerda que cada minuto que pasa es un minuto menos para volver a mirarte a los ojos, tomar tu mano y besarte. Eres mi hogar, mi paz y mi pensamiento favorito en todo el día."
+        },
+        {
+          id: "carta-2",
+          title: "Ábrelo cuando hayas tenido un día pesado",
+          seal: "gold",
+          body: "Sé que hoy el mundo te exigió demasiado y que probablemente sientes el cansancio en los hombros y en el alma. Por favor, detente un instante y date permiso de soltar todo ese peso.\n\nNo tienes que ser fuerte todo el tiempo ni cargar con todo tú sola. Aquí estoy yo para escucharte, para prepararte algo rico, para abrazarte en silencio o simplemente para recordarte lo increíblemente valiente y capaz que eres.\n\nHoy hiciste lo mejor que pudiste, y eso es más que suficiente. Descansa, mi vida; mañana será un nuevo comienzo y yo estaré ahí contigo."
+        },
+        {
+          id: "carta-3",
+          title: "Ábrelo cuando necesites recordar cuánto te amo",
+          seal: "red",
+          body: "A veces la rutina nos envuelve tan rápido que olvidamos detenernos a decir en voz alta lo más importante: te amo con una profundidad que ni siquiera las palabras alcanzan a describir.\n\nTe amo en tus días luminosos y en tus días nublados. Amo tu risa, tu forma de cuidar cada detalle, tu ternura y hasta esas pequeñas manías que te hacen única. Elegirte como mi esposa ha sido la mejor decisión de toda mi vida, y si volviera a nacer, te buscaría una y mil veces más hasta encontrarte."
+        },
+        {
+          id: "carta-4",
+          title: "Ábrelo cuando quieras sonreír",
+          seal: "gold",
+          body: "¡Hola, mujer hermosa! Esta carta tiene una única misión: robarle una sonrisa a esos labios que tanto me encantan.\n\nQuiero recordarte lo bien que te ves cuando te ríes a carcajadas, cuando se te arruga la nariz o cuando intentas ponerte seria y no lo logras. Eres la alegría de mis días y mi persona favorita para compartir hasta las tonterías más simples.\n\nProméteme que hoy te vas a regalar un gustito, vas a poner tu canción favorita y vas a recordar que tienes a un esposo completamente enamorado y loco por ti."
+        },
+        {
+          id: "carta-5",
+          title: "Ábrelo cuando cuentes los días para vernos",
+          seal: "red",
+          body: "Sé que cuando esperamos ese reencuentro, las horas parecen caminar en cámara lenta. Yo también estoy contando cada instante para volver a tenerte frente a mí.\n\nPiensa en ese primer abrazo en el que el tiempo se detiene, en todas las historias que nos vamos a contar y en la tranquilidad de volver a estar juntos. La espera vale completamente la pena cuando la recompensa eres tú.\n\nFalta cada vez menos, mi amor. Guarda este abrazo en tu corazón mientras llega el momento de dártelo en persona."
+        },
+        {
+          id: "carta-6",
+          title: "Ábrelo cuando quieras recordar lo especial que eres",
+          seal: "gold",
+          body: "Quiero que nunca dudes del brillo tan hermoso que tienes. A veces eres tan generosa con los demás que olvidas mirar la maravillosa mujer que eres.\n\nTienes un corazón noble, una sensibilidad que ilumina cualquier lugar al que llegas y una fuerza interior admirable. Inspiras mi vida todos los días y me haces querer ser un mejor hombre, un mejor compañero y un mejor esposo.\n\nNunca cambies tu esencia, mi amor. El mundo es mucho más bonito desde que estás en él, y mi vida es infinitamente más feliz desde que estás en ella."
+        }
+      ]
+    };
+
+    const STORAGE_KEY = "abrelo_cuando_cartas_v1";
+    let appState = loadAppState();
+    let openedLettersSet = new Set(JSON.parse(localStorage.getItem("abrelo_cuando_opened_v1") || "[]"));
+
+    // =========================================================================
+    // 2. PERSISTENCIA EN LOCALSTORAGE
+    // =========================================================================
+    function loadAppState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.letters) && parsed.letters.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error("Error leyendo localStorage:", e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error("Error guardando en localStorage:", e);
+      }
+    }
+
+    // =========================================================================
+    // 3. RENDERIZADO DE LA CUADRÍCULA DE SOBRES
+    // =========================================================================
+    function renderEnvelopes() {
+      const grid = document.getElementById("envelopesGrid");
+      grid.innerHTML = "";
+
+      appState.letters.forEach((letter, index) => {
+        const isOpened = openedLettersSet.has(letter.id);
+        const sealClass = letter.seal === "gold" ? "wax-seal-gold" : "wax-seal-red";
+
+        const card = document.createElement("article");
+        card.className = "flex flex-col items-center";
+
+        card.innerHTML = `
+          <div id="env-${letter.id}" onclick="openEnvelope('${letter.id}')" class="envelope-wrapper w-full max-w-[360px] select-none" role="button" tabindex="0" aria-label="${escapeHtml(letter.title)}">
+            <div class="envelope-body">
+              <!-- Etiqueta superior sutil en el borde del sobre -->
+              <div class="absolute top-3 left-4 z-10 flex items-center gap-1.5 opacity-75">
+                <span class="text-[10px] font-sans uppercase tracking-widest text-inkLight">N.º 0${index + 1}</span>
+                ${isOpened ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-gold/20 text-ink font-medium">Leída</span>' : ''}
+              </div>
+
+              <!-- Vista previa de la hoja interior -->
+              <div class="envelope-letter-preview">
+                <span class="font-script text-xl text-dustyRoseDark">Para ti...</span>
+                <div class="w-16 h-px bg-gold/30 mt-1"></div>
+              </div>
+
+              <!-- Solapa superior -->
+              <div class="envelope-flap"></div>
+
+              <!-- Pliegues del sobre -->
+              <div class="envelope-pocket-left"></div>
+              <div class="envelope-pocket-right"></div>
+              <div class="envelope-pocket-bottom"></div>
+
+              <!-- Sello de Lacre con Corazón en relieve -->
+              <div class="wax-seal ${sealClass}">
+                <svg class="w-5 h-5 text-cream/90 drop-shadow" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Etiqueta Emotiva debajo del sobre -->
+          <div onclick="openEnvelope('${letter.id}')" class="mt-4 text-center px-3 cursor-pointer group max-w-[340px]">
+            <h3 class="font-serif font-semibold text-lg sm:text-xl text-ink group-hover:text-waxRed transition-colors leading-snug">
+              "${escapeHtml(letter.title)}"
+            </h3>
+            <span class="inline-block mt-1 text-xs font-sans text-inkLight/80 group-hover:text-gold transition-colors">
+              Toca para romper el sello
+            </span>
+          </div>
+        `;
+
+        // Accesibilidad con teclado (Enter / Espacio)
+        const envEl = card.querySelector(".envelope-wrapper");
+        envEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openEnvelope(letter.id);
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 4. ANIMACIÓN DE APERTURA DE SOBRE Y MODAL DE LECTURA
+    // =========================================================================
+    let isOpeningAnimationActive = false;
+
+    function openEnvelope(letterId) {
+      if (isOpeningAnimationActive) return;
+      const letter = appState.letters.find(l => l.id === letterId);
+      if (!letter) return;
+
+      const envelopeEl = document.getElementById(`env-${letterId}`);
+      isOpeningAnimationActive = true;
+
+      // Reproducir sutil sonido de papel/campanilla si la música o audio está permitido
+      playPaperChime();
+
+      if (envelopeEl) {
+        envelopeEl.classList.add("opening");
+      }
+
+      // Marcar como leída
+      openedLettersSet.add(letterId);
+      localStorage.setItem("abrelo_cuando_opened_v1", JSON.stringify([...openedLettersSet]));
+
+      // Esperar a que la solapa se abra y la hoja asome antes de desplegar la carta completa
+      setTimeout(() => {
+        document.getElementById("modalLetterTitle").textContent = letter.title;
+        document.getElementById("modalSalutation").textContent = appState.salutation;
+        document.getElementById("modalLetterBody").textContent = letter.body;
+        document.getElementById("modalSignature").textContent = appState.signature;
+
+        const modal = document.getElementById("letterModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+
+        // Restaurar el sobre en segundo plano
+        if (envelopeEl) {
+          envelopeEl.classList.remove("opening");
+        }
+        renderEnvelopes();
+        isOpeningAnimationActive = false;
+      }, 650);
+    }
+
+    function closeLetterModal() {
+      const modal = document.getElementById("letterModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // Cerrar modales al hacer clic fuera de la hoja
+    document.getElementById("letterModal").addEventListener("click", (e) => {
+      if (e.target.id === "letterModal") closeLetterModal();
+    });
+    document.getElementById("editorModal").addEventListener("click", (e) => {
+      if (e.target.id === "editorModal") closeEditorModal();
+    });
+
+    // =========================================================================
+    // 5. LLUVIA ANIMADA DE CORAZONES Y DESTELLOS ("ENVIAR UN ABRAZO")
+    // =========================================================================
+    function sendVirtualHug() {
+      playHugChime();
+      showToast("¡Abrazo enviado directo a su corazón! ♥");
+
+      const symbols = ["♥", "💖", "✨", "💕", "🌸", "♥"];
+      const colors = ["#9E2A2B", "#D8A7B1", "#C59B5F", "#B87A88", "#E5C697"];
+      const totalParticles = 34;
+
+      for (let i = 0; i < totalParticles; i++) {
+        const particle = document.createElement("span");
+        particle.className = "floating-particle select-none";
+        particle.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        particle.style.color = colors[Math.floor(Math.random() * colors.length)];
+        particle.style.left = Math.random() * 96 + 2 + "vw";
+        particle.style.fontSize = (Math.random() * 18 + 16) + "px";
+        
+        const duration = Math.random() * 2.2 + 2.4;
+        const delay = Math.random() * 0.7;
+        particle.style.animationDuration = duration + "s";
+        particle.style.animationDelay = delay + "s";
+
+        document.body.appendChild(particle);
+
+        setTimeout(() => {
+          particle.remove();
+        }, (duration + delay) * 1000 + 100);
+      }
+    }
+
+    // =========================================================================
+    // 6. MODO DE PERSONALIZACIÓN (EDITAR, AGREGAR O ELIMINAR SOBRES)
+    // =========================================================================
+    function openEditorModal() {
+      document.getElementById("editSalutationInput").value = appState.salutation;
+      document.getElementById("editSignatureInput").value = appState.signature;
+      populateLetterSelector();
+      loadSelectedLetterIntoForm();
+
+      const modal = document.getElementById("editorModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeEditorModal() {
+      const modal = document.getElementById("editorModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function populateLetterSelector(selectedId = null) {
+      const selector = document.getElementById("letterSelector");
+      selector.innerHTML = "";
+
+      appState.letters.forEach((letter, idx) => {
+        const opt = document.createElement("option");
+        opt.value = letter.id;
+        opt.textContent = `Sobre ${idx + 1}: ${letter.title}`;
+        if (selectedId && letter.id === selectedId) {
+          opt.selected = true;
+        }
+        selector.appendChild(opt);
+      });
+
+      // Ocultar botón eliminar si solo queda 1 sobre
+      const delBtn = document.getElementById("deleteLetterBtn");
+      delBtn.style.display = appState.letters.length > 1 ? "inline-block" : "none";
+    }
+
+    function loadSelectedLetterIntoForm() {
+      const selectedId = document.getElementById("letterSelector").value;
+      const letter = appState.letters.find(l => l.id === selectedId);
+      if (!letter) return;
+
+      document.getElementById("editTitleInput").value = letter.title;
+      document.getElementById("editSealColorInput").value = letter.seal || "red";
+      document.getElementById("editBodyInput").value = letter.body;
+    }
+
+    function saveEditorChanges() {
+      const selectedId = document.getElementById("letterSelector").value;
+      const letterIndex = appState.letters.findIndex(l => l.id === selectedId);
+
+      appState.salutation = document.getElementById("editSalutationInput").value.trim() || "Mi amor,";
+      appState.signature = document.getElementById("editSignatureInput").value.trim() || "Tu esposo que te ama";
+
+      if (letterIndex !== -1) {
+        const newTitle = document.getElementById("editTitleInput").value.trim();
+        const newBody = document.getElementById("editBodyInput").value.trim();
+        const newSeal = document.getElementById("editSealColorInput").value;
+
+        if (newTitle) appState.letters[letterIndex].title = newTitle;
+        if (newBody) appState.letters[letterIndex].body = newBody;
+        appState.letters[letterIndex].seal = newSeal;
+      }
+
+      saveAppState();
+      renderEnvelopes();
+      populateLetterSelector(selectedId);
+      showToast("Cambios guardados correctamente");
+      closeEditorModal();
+    }
+
+    function createNewEnvelope() {
+      const newId = "carta-" + Date.now();
+      const newLetter = {
+        id: newId,
+        title: "Ábrelo cuando quieras saber un secreto",
+        seal: appState.letters.length % 2 === 0 ? "red" : "gold",
+        body: "Escribe aquí tu mensaje personalizado para ese momento especial..."
+      };
+
+      appState.letters.push(newLetter);
+      saveAppState();
+      renderEnvelopes();
+      populateLetterSelector(newId);
+      loadSelectedLetterIntoForm();
+      showToast("Nuevo sobre añadido");
+    }
+
+    function deleteCurrentEnvelope() {
+      if (appState.letters.length <= 1) return;
+      const selectedId = document.getElementById("letterSelector").value;
+      appState.letters = appState.letters.filter(l => l.id !== selectedId);
+
+      saveAppState();
+      renderEnvelopes();
+      populateLetterSelector();
+      loadSelectedLetterIntoForm();
+      showToast("Sobre eliminado");
+    }
+
+    function resetToDefaults() {
+      appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      openedLettersSet.clear();
+      localStorage.removeItem("abrelo_cuando_opened_v1");
+      saveAppState();
+      renderEnvelopes();
+      openEditorModal();
+      showToast("Cartas originales restauradas");
+    }
+
+    // =========================================================================
+    // 7. MÚSICA AMBIENTAL SUAVE (CAJA MUSICAL ROMÁNTICA CON WEB AUDIO API)
+    // =========================================================================
+    let audioCtx = null;
+    let isMusicPlaying = false;
+    let musicInterval = null;
+    let noteIndex = 0;
+
+    // Progresión melódica dulce estilo caja musical (Do mayor / Fa mayor / La menor / Sol)
+    const MUSIC_BOX_NOTES = [
+      523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 587.33,
+      440.00, 523.25, 659.25, 880.00, 783.99, 659.25, 523.25, 493.88,
+      349.23, 440.00, 523.25, 698.46, 659.25, 523.25, 440.00, 392.00,
+      392.00, 493.88, 587.33, 783.99, 659.25, 587.33, 493.88, 523.25
+    ];
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playMusicBoxNote(freq) {
+      if (!audioCtx || !isMusicPlaying) return;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const harmonic = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      // Timbre cristalino tipo caja musical
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+
+      harmonic.type = "triangle";
+      harmonic.frequency.setValueAtTime(freq * 2, now);
+
+      const harmonicGain = audioCtx.createGain();
+      harmonicGain.gain.setValueAtTime(0.012, now);
+      harmonicGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+
+      // Envolvente suave y cálida
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.055, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+
+      osc.connect(gain);
+      harmonic.connect(harmonicGain);
+      harmonicGain.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      harmonic.start(now);
+      osc.stop(now + 2.3);
+      harmonic.stop(now + 2.3);
+    }
+
+    function toggleAmbientMusic() {
+      initAudioContext();
+      const icon = document.getElementById("musicIcon");
+      const label = document.getElementById("musicLabel");
+
+      if (!isMusicPlaying) {
+        isMusicPlaying = true;
+        icon.classList.remove("bg-dustyRose");
+        icon.classList.add("bg-emerald-500", "animate-ping");
+        label.textContent = "Melodía: On";
+
+        playMusicBoxNote(MUSIC_BOX_NOTES[noteIndex % MUSIC_BOX_NOTES.length]);
+        noteIndex++;
+
+        musicInterval = setInterval(() => {
+          playMusicBoxNote(MUSIC_BOX_NOTES[noteIndex % MUSIC_BOX_NOTES.length]);
+          noteIndex++;
+        }, 720);
+      } else {
+        isMusicPlaying = false;
+        clearInterval(musicInterval);
+        icon.classList.remove("bg-emerald-500", "animate-ping");
+        icon.classList.add("bg-dustyRose");
+        label.textContent = "Melodía: Off";
+      }
+    }
+
+    // Efectos de sonido sutiles al abrir sobre o enviar abrazo
+    function playPaperChime() {
+      if (!audioCtx || audioCtx.state !== "running") return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.35);
+      gain.gain.setValueAtTime(0.03, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.65);
+    }
+
+    function playHugChime() {
+      if (!audioCtx || audioCtx.state !== "running") return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        const now = audioCtx.currentTime + idx * 0.08;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.95);
+      });
+    }
+
+    // =========================================================================
+    // 8. UTILIDADES (TOAST Y SEGURIDAD HTML)
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toastNotification");
+      document.getElementById("toastMessage").textContent = msg;
+      toast.classList.remove("opacity-0", "translate-y-4");
+      toast.classList.add("opacity-100", "translate-y-0");
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove("opacity-100", "translate-y-0");
+        toast.classList.add("opacity-0", "translate-y-4");
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Inicializar aplicación al cargar la página
+    window.addEventListener("DOMContentLoaded", () => {
+      renderEnvelopes();
+    });
+  </script>
+</body>
+</html>
